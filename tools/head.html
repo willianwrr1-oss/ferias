@@ -251,4 +251,23 @@ span.pk-t{display:flex;align-items:center}
 .kv dt{color:var(--muted);font-size:14px}
 .kv dd{margin:0;font-weight:700;text-align:right;overflow-wrap:anywhere;min-width:0}
 .news{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14.5px}
+/* atualização pelo GitHub: selo na aba Opções e cartão */
+nav button{position:relative}
+.up-badge{position:absolute;top:2px;left:calc(50% + 3px);width:18px;height:18px;border-radius:50%;background:#1D9E75;color:#FAC775;font:800 12px/18px var(--font-display);text-align:center;isolation:isolate;box-shadow:0 0 0 2px var(--surface)}
+.up-badge::before{content:'';position:absolute;inset:0;pointer-events:none;border-radius:50%;background:#1D9E75;z-index:-1;animation:upPulse 1.8s ease-out infinite}
+.up-badge.inline{position:relative;top:auto;left:auto;flex:none;box-shadow:none;margin-right:4px}
+@keyframes upPulse{0%{transform:scale(1);opacity:.65}100%{transform:scale(2.5);opacity:0}}
+@media (prefers-reduced-motion:reduce){.up-badge::before{animation:none;opacity:0}}
+.up-new{border:1.5px solid #1D9E75;background:color-mix(in srgb,#1D9E75 9%,var(--surface));border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.up-new h3{font-size:16px}
+.up-new .news{font-size:14px}
+.up-sub{font-size:13.5px;color:var(--muted);margin:0}
+.up-bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.up-bar i{display:block;height:100%;width:0;background:#1D9E75;border-radius:99px;transition:width .25s}
+@media (prefers-reduced-motion:reduce){.up-bar i{transition:none}}
+.up-msg{margin:0;font-size:14px;color:var(--muted)}
+.up-msg.err{color:var(--alert);font-weight:700}
+.up-msg.ok{color:var(--ok);font-weight:700}
+.up-acts{display:flex;flex-wrap:wrap;gap:8px}
+.up-acts .btn{flex:1 1 auto}
 </style>

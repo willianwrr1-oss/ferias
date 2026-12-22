@@ -251,6 +251,25 @@ span.pk-t{display:flex;align-items:center}
 .kv dt{color:var(--muted);font-size:14px}
 .kv dd{margin:0;font-weight:700;text-align:right;overflow-wrap:anywhere;min-width:0}
 .news{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14.5px}
+/* atualização pelo GitHub: selo na aba Opções e cartão */
+nav button{position:relative}
+.up-badge{position:absolute;top:2px;left:calc(50% + 3px);width:18px;height:18px;border-radius:50%;background:#1D9E75;color:#FAC775;font:800 12px/18px var(--font-display);text-align:center;isolation:isolate;box-shadow:0 0 0 2px var(--surface)}
+.up-badge::before{content:'';position:absolute;inset:0;pointer-events:none;border-radius:50%;background:#1D9E75;z-index:-1;animation:upPulse 1.8s ease-out infinite}
+.up-badge.inline{position:relative;top:auto;left:auto;flex:none;box-shadow:none;margin-right:4px}
+@keyframes upPulse{0%{transform:scale(1);opacity:.65}100%{transform:scale(2.5);opacity:0}}
+@media (prefers-reduced-motion:reduce){.up-badge::before{animation:none;opacity:0}}
+.up-new{border:1.5px solid #1D9E75;background:color-mix(in srgb,#1D9E75 9%,var(--surface));border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.up-new h3{font-size:16px}
+.up-new .news{font-size:14px}
+.up-sub{font-size:13.5px;color:var(--muted);margin:0}
+.up-bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.up-bar i{display:block;height:100%;width:0;background:#1D9E75;border-radius:99px;transition:width .25s}
+@media (prefers-reduced-motion:reduce){.up-bar i{transition:none}}
+.up-msg{margin:0;font-size:14px;color:var(--muted)}
+.up-msg.err{color:var(--alert);font-weight:700}
+.up-msg.ok{color:var(--ok);font-weight:700}
+.up-acts{display:flex;flex-wrap:wrap;gap:8px}
+.up-acts .btn{flex:1 1 auto}
 </style>
 
 <div class="app" id="app">
@@ -295,6 +314,7 @@ span.pk-t{display:flex;align-items:center}
     <button type="button" data-tab="opt">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 14.6a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h0a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5h0a1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v0a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>
       Opções
+      <span class="up-badge" id="up-badge" hidden aria-hidden="true">!</span>
     </button>
   </nav>
 
@@ -373,13 +393,12 @@ span.pk-t{display:flex;align-items:center}
   var DIAS = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
   var DOW = ['D','S','T','Q','Q','S','S'];
   var TITULOS = { resumo: 'Resumo', cad: 'Cadastros', cal: 'Calendário', exp: 'Exportar', opt: 'Opções' };
-  var VERSION = '1.1.2', BUILD_DATE = '13/10/2026';
+  var VERSION = '1.2.0', BUILD_DATE = '22/12/2026';
   var DEV = { nome: 'Willian', contato: 'willian.wrr1@gmail.com' };
   var NOVIDADES = [
-    'Datas: digite direto no campo (dd/mm/aaaa) ou abra o calendário e toque no mês ou no ano para pular rápido',
-    'Backup automático em uma pasta do Android, com frequência à escolha',
-    'Importação do banco de dados (substituir ou mesclar)',
-    'Relatório em PDF e coluna de semanas no calendário'
+    'Atualização pelo próprio app: em Opções, busca a versão nova nas Releases do GitHub e instala por cima, mantendo seus cadastros',
+    'Selo verde na aba Opções quando houver versão nova, com a opção de ignorar uma versão',
+    'Busca automática à escolha: só quando pedir, ao abrir o app, uma vez por dia ou por semana, no horário que você definir'
   ];
   var KEY_PREV = 'gestao-ferias.antes-importacao';
   var STATUS_FILTRO = [['', 'Todas as situações'], ['pend', 'Pendente'], ['prog', 'Programada'], ['now', 'Em férias'], ['done', 'Concluída']];
@@ -999,8 +1018,245 @@ span.pk-t{display:flex;align-items:center}
 
   function temAnterior() { try { return !!localStorage.getItem(KEY_PREV); } catch (e) { return false; } }
 
+  /* ---------- atualização pelas Releases do GitHub ---------- */
+  var UPDATE_REPO = 'willianwrr1-oss/ferias';
+  var UPDATE_API = 'https://api.github.com/repos/' + UPDATE_REPO + '/releases/latest';
+  var UPDATE_PAGE = 'https://github.com/' + UPDATE_REPO + '/releases/latest';
+  var KEY_UPD = 'gestao-ferias.update';
+  var DEMO_CODE = 100;
+  var UP_FREQ = [['manual', 'Só quando eu pedir'], ['open', 'Sempre que abrir o app'], ['daily', 'Uma vez por dia'], ['weekly', 'Uma vez por semana']];
+  var upNative = (Cap && Cap.isNativePlatform && Cap.isNativePlatform() && Cap.Plugins && Cap.Plugins.Update) || null;
+  var upSt = upLoad();
+  var up = { code: DEMO ? DEMO_CODE : null, canInstall: true, checking: false, err: '', msg: '', dl: null, needPerm: false, failedDl: false, collapsed: false, lastTry: 0 };
+  var upTimer = null;
+
+  function upLoad() {
+    var o = { last: 0, found: null, ignored: 0, freq: 'manual', time: '09:00' };
+    try { var s = JSON.parse(localStorage.getItem(KEY_UPD) || 'null'); if (s && typeof s === 'object') o = Object.assign(o, s); } catch (e) {}
+    return o;
+  }
+  function upSave() { try { localStorage.setItem(KEY_UPD, JSON.stringify(upSt)); } catch (e) {} }
+  function upErr(msg) { var e = new Error(msg); e.up = true; return e; }
+
+  /* tag da Release: v<versão>-<versionCode>, por exemplo v1.2.0-29876543 */
+  function upParseTag(tag) {
+    var m = /^v?(.+)-(\d+)$/.exec(String(tag || '').trim());
+    if (!m) return null;
+    return { name: m[1], code: Number(m[2]) };
+  }
+  function upParseRelease(j) {
+    var t = upParseTag(j && j.tag_name);
+    if (!t) throw upErr('A versão publicada tem um nome fora do padrão (' + (j && j.tag_name ? j.tag_name : 'sem nome') + ').');
+    var asset = ((j && j.assets) || []).filter(function (a) { return a && /\.apk$/i.test(a.name || ''); })[0];
+    if (!asset || !/^https:\/\//.test(asset.browser_download_url || '')) throw upErr('A versão publicada não tem o arquivo .apk.');
+    return { code: t.code, name: t.name, date: j.published_at || '', size: Number(asset.size) || 0, url: asset.browser_download_url, notes: String(j.body || '') };
+  }
+  function upHasNew() { return !!(upSt.found && up.code != null && upSt.found.code > up.code); }
+  function upBadgeOn() { return upHasNew() && upSt.ignored !== upSt.found.code; }
+
+  function upBadge() {
+    var b = $('#up-badge'), btn = document.querySelector('nav button[data-tab="opt"]'), on = upBadgeOn();
+    if (b) b.hidden = !on;
+    if (btn) { if (on) btn.setAttribute('aria-label', 'Opções, há atualização do aplicativo'); else btn.removeAttribute('aria-label'); }
+  }
+
+  function upFetchReal() {
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, 12000) : null;
+    return fetch(UPDATE_API, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store', signal: ctl ? ctl.signal : undefined }).then(function (r) {
+      if (timer) clearTimeout(timer);
+      if (r.status === 404) throw upErr('Não achei nenhuma versão publicada. Confira se o repositório é público e se já existe uma Release.');
+      if (r.status === 403 || r.status === 429) throw upErr('O GitHub limitou as consultas por agora. Tente de novo mais tarde.');
+      if (!r.ok) throw upErr('O GitHub respondeu com erro ' + r.status + '.');
+      return r.json();
+    }, function () { if (timer) clearTimeout(timer); throw upErr('Sem conexão com a internet, ou o GitHub não respondeu.'); }).then(upParseRelease);
+  }
+
+  function upSimFound() {
+    return { code: DEMO_CODE + 1, name: '1.9.0', date: new Date().toISOString(), size: 4928307, url: 'https://github.com/' + UPDATE_REPO + '/releases/latest',
+      notes: 'Novidades:\n- Exemplo de novidade: filtro novo no calendário\n- Exemplo de correção: ajuste no PDF\n\nversionCode: ' + (DEMO_CODE + 1) };
+  }
+  function upSimular() {
+    if (up.code == null) up.code = DEMO_CODE;
+    upSt.found = upSimFound(); upSt.ignored = 0; upSt.last = Date.now(); up.collapsed = false; up.err = ''; up.msg = '';
+    upSave(); upBadge(); renderOpt(); toast('Nova versão simulada');
+  }
+
+  function upCheck(manual) {
+    if (up.checking || up.dl) return Promise.resolve();
+    if (!DEMO && up.code == null) {
+      if (manual) { up.err = 'A verificação só funciona no aplicativo Android instalado.'; renderOpt(); }
+      return Promise.resolve();
+    }
+    up.checking = true; up.err = ''; up.msg = ''; up.failedDl = false; up.needPerm = false; up.lastTry = Date.now();
+    renderOpt();
+    var p = DEMO ? new Promise(function (ok) { setTimeout(function () { ok(upSt.found); }, 500); }) : upFetchReal();
+    return p.then(function (found) {
+      upSt.last = Date.now(); upSt.found = found || null; upSave();
+      if (upHasNew()) { up.collapsed = false; if (upSt.ignored !== found.code) up.msg = ''; }
+    }, function (e) {
+      up.err = e && e.up ? e.message : 'Não foi possível ler a resposta do GitHub.';
+    }).then(function () { up.checking = false; upBadge(); renderOpt(); });
+  }
+
+  /* busca automática: roda com o app aberto (ao abrir, ao voltar para ele e a cada minuto) */
+  function upDue(now) {
+    var f = upSt.freq;
+    if (f === 'manual' || up.checking || up.dl) return false;
+    if (now - up.lastTry < 30 * 60000) return false;
+    if (f === 'open') return true;
+    var hm = String(upSt.time || '09:00').split(':');
+    var slot = new Date(now); slot.setHours(Number(hm[0]) || 0, Number(hm[1]) || 0, 0, 0);
+    if (slot.getTime() > now) slot.setDate(slot.getDate() - 1);
+    if (upSt.last >= slot.getTime()) return false;
+    if (f === 'weekly') return slot.getTime() - upSt.last >= 6.5 * 86400000;
+    return true;
+  }
+  function upAuto() { if (!document.hidden && (DEMO || up.code != null) && upDue(Date.now())) upCheck(false); }
+
+  function upBar() {
+    var d = up.dl, b = $('#up-bar'), t = $('#up-prog');
+    if (!d) return;
+    var pct = d.total ? Math.min(100, Math.round(d.done * 100 / d.total)) : 0;
+    if (b) b.style.width = pct + '%';
+    if (t) t.textContent = upProgText();
+  }
+  function upProgText() {
+    var d = up.dl; if (!d) return '';
+    return d.total ? 'Baixando... ' + Math.min(100, Math.round(d.done * 100 / d.total)) + '% (' + fmtMB(d.done) + ' de ' + fmtMB(d.total) + ')' : 'Baixando... ' + fmtMB(d.done);
+  }
+
+  var upPoll = null;
+  function upWatch(on) {
+    if (upPoll) { clearInterval(upPoll); upPoll = null; }
+    if (!on || !upNative) return;
+    upPoll = setInterval(function () {
+      upNative.status().then(function (s) {
+        if (!up.dl || !s) return;
+        up.dl.done = Number(s.done) || up.dl.done;
+        if (Number(s.total) > 0) up.dl.total = Number(s.total);
+        upBar();
+      }).catch(function () {});
+    }, 400);
+  }
+
+  function upSimDownload() {
+    var f = upSt.found; if (!f) return;
+    up.err = ''; up.msg = ''; up.dl = { done: 0, total: f.size };
+    renderOpt();
+    var t = setInterval(function () {
+      if (!up.dl) { clearInterval(t); return; }
+      up.dl.done += f.size / 16;
+      if (up.dl.done >= f.size) { clearInterval(t); up.dl = null; up.msg = 'Simulação: aqui o Android abriria o instalador para você confirmar.'; renderOpt(); }
+      else upBar();
+    }, 250);
+  }
+
+  function upInstall() {
+    var f = upSt.found;
+    if (!f || up.dl) return;
+    if (!upNative) { if (DEMO) return upSimDownload(); window.open(f.url, '_blank'); return; }
+    up.err = ''; up.msg = ''; up.needPerm = false; up.failedDl = false;
+    up.dl = { done: 0, total: f.size || 0 };
+    renderOpt(); upWatch(true);
+    upNative.install({ url: f.url }).then(function (r) {
+      upWatch(false); up.dl = null;
+      if (r && r.status === 'need_permission') up.needPerm = true;
+      else up.msg = 'Download concluído. Confirme a instalação na tela do Android.';
+      renderOpt();
+    }, function (e) {
+      upWatch(false); up.dl = null; up.failedDl = true;
+      up.err = (e && e.message) || 'Falha ao baixar a atualização.';
+      renderOpt();
+    });
+  }
+
+  function upInfo() {
+    if (!upNative) return Promise.resolve();
+    return upNative.info().then(function (i) {
+      up.code = Number(i.versionCode) || null;
+      up.canInstall = i.canInstall !== false;
+      if (up.needPerm && up.canInstall) { up.needPerm = false; up.msg = 'Permissão liberada. Toque em Atualizar agora.'; }
+      upBadge(); renderOpt();
+    }).catch(function () {});
+  }
+
+  function upInit() {
+    upBadge();
+    if (upNative) {
+      try { upNative.cleanup(); } catch (e) {}
+      upInfo().then(upAuto);
+    } else if (DEMO) { upAuto(); }
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { if (upNative) upInfo().then(upAuto); else upAuto(); } });
+    upTimer = setInterval(upAuto, 60000);
+  }
+
+  function fmtMB(b) { return (Number(b) / 1048576).toFixed(1).replace('.', ',') + ' MB'; }
+  function fmtDia(iso) { var d = new Date(iso); return isNaN(d.getTime()) ? '' : pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); }
+
+  function upNotesHTML(notes) {
+    var txt = String(notes || '').split(/^versionCode:/m)[0].replace(/\r/g, '');
+    var items = [], outros = [];
+    txt.split('\n').forEach(function (l) {
+      l = l.trim();
+      if (!l || /^novidades:?$/i.test(l)) return;
+      if (/^[-*]\s+/.test(l)) items.push(l.replace(/^[-*]\s+/, '')); else outros.push(l);
+    });
+    var h = '';
+    if (items.length) h += '<ul class="news">' + items.slice(0, 8).map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>';
+    if (outros.length) h += '<p class="up-sub">' + esc(outros.join(' ').slice(0, 300)) + '</p>';
+    return h;
+  }
+
+  function viewUpdate() {
+    var f = upSt.found, hasNew = upHasNew(), ign = hasNew && upSt.ignored === f.code, can = DEMO || !!upNative;
+    var h = '<div class="opt-card" id="up-card"><div class="opt-head"><h2>Atualização do app</h2>' + (hasNew && !ign ? '<span class="up-badge inline" aria-hidden="true">!</span>' : '') + '</div>';
+    h += '<dl class="kv"><div><dt>Versão instalada</dt><dd class="num">' + esc(VERSION) + '</dd></div>' +
+      '<div><dt>Última verificação</dt><dd class="num">' + (upSt.last ? fmtDH(upSt.last) : 'Nunca') + '</dd></div></dl>';
+    if (!can) {
+      return h + '<p class="meta" style="margin:0">Disponível só no aplicativo Android instalado. Lá o app avisa quando houver versão nova nas Releases do GitHub e atualiza por cima, mantendo seus dados.</p>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-up="sim">Simular nova versão</button></div>';
+    }
+    if (hasNew) {
+      if (up.dl) {
+        h += '<div class="up-new"><h3>Baixando a versão ' + esc(f.name) + '</h3><div class="up-bar" role="progressbar" aria-label="Progresso do download"><i id="up-bar" style="width:' +
+          (up.dl.total ? Math.min(100, Math.round(up.dl.done * 100 / up.dl.total)) : 0) + '%"></i></div><p class="up-msg" id="up-prog" aria-live="polite">' + esc(upProgText()) + '</p></div>';
+      } else if (ign) {
+        h += '<div class="up-new"><h3>Versão ' + esc(f.name) + ' ignorada</h3><p class="up-sub">Você pediu para não ser avisado desta versão.</p><div class="up-acts">' +
+          '<button type="button" class="btn btn-primary" data-up="install">Atualizar agora</button><button type="button" class="btn btn-ghost" data-up="unignore">Voltar a avisar</button></div></div>';
+      } else if (up.collapsed) {
+        h += '<div class="up-new"><h3>Nova versão ' + esc(f.name) + ' disponível</h3><div class="up-acts">' +
+          '<button type="button" class="btn btn-primary" data-up="more">Ver novidades</button></div></div>';
+      } else {
+        h += '<div class="up-new"><h3>Nova versão ' + esc(f.name) + '</h3><p class="up-sub">' + (fmtDia(f.date) ? 'Publicada em ' + fmtDia(f.date) : '') +
+          (fmtDia(f.date) && f.size ? ' · ' : '') + (f.size ? fmtMB(f.size) : '') + '</p>' + upNotesHTML(f.notes) +
+          '<p class="up-sub">Seus cadastros continuam no aparelho. Se o app também estiver instalado na Pasta Segura, atualize lá também.</p>' +
+          '<div class="up-acts"><button type="button" class="btn btn-primary" data-up="install">Atualizar agora</button>' +
+          '<button type="button" class="btn btn-ghost" data-up="later">Agora não</button>' +
+          '<button type="button" class="btn btn-ghost" data-up="ignore">Ignorar esta versão</button></div></div>';
+      }
+    } else if (upSt.last && !up.err) {
+      h += '<p class="up-msg ok">Você está na versão mais recente.</p>';
+    }
+    if (up.needPerm) h += '<p class="up-msg err">Para instalar, o Android precisa da sua permissão. Na tela que abriu, ative "Permitir desta fonte" para o Gestão de Férias, volte aqui e toque de novo em Atualizar agora.</p>';
+    if (up.err) h += '<p class="up-msg err">' + esc(up.err) + '</p>';
+    if (up.msg) h += '<p class="up-msg' + (/^Permissão/.test(up.msg) ? ' ok' : '') + '">' + esc(up.msg) + '</p>';
+    if (up.failedDl && f) h += '<button type="button" class="btn btn-ghost btn-sm" data-up="browser">Baixar pelo navegador</button>';
+    h += '<button type="button" class="btn btn-soft" data-up="check"' + (up.checking || up.dl ? ' disabled' : '') + '>' + (up.checking ? 'Verificando...' : 'Verificar agora') + '</button>';
+    if (!upNative) h += '<button type="button" class="btn btn-ghost btn-sm" data-up="sim">Simular nova versão</button>';
+    h += '<div class="sep"></div><h3>Busca automática</h3>' +
+      '<div class="' + (upSt.freq === 'daily' || upSt.freq === 'weekly' ? 'row2' : '') + '"><label class="lb" for="up-freq">Quando buscar<select class="field" id="up-freq">' +
+      UP_FREQ.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === upSt.freq ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>' +
+      (upSt.freq === 'daily' || upSt.freq === 'weekly' ? '<label class="lb" for="up-time">Horário<input class="field" type="time" id="up-time" value="' + esc(upSt.time) + '"></label>' : '') + '</div>' +
+      '<p class="up-sub">A busca automática acontece com o app aberto. Nada é baixado nem instalado sem você tocar em Atualizar agora.</p>';
+    return h + '</div>';
+  }
+
   function viewOpcoes() {
     var h = '<section class="screen">';
+
+    /* atualização do app */
+    h += viewUpdate();
 
     /* backup automático */
     h += '<div class="opt-card"><div class="opt-head"><h2>Backup automático</h2>' +
@@ -1056,7 +1312,7 @@ span.pk-t{display:flex;align-items:center}
     return h + '</section>';
   }
 
-  window.GestaoFerias = { buildPdf: buildPdf, impParse: impParse };
+  window.GestaoFerias = { buildPdf: buildPdf, impParse: impParse, upParseTag: upParseTag, upParseRelease: upParseRelease, upDue: upDue, upState: function () { return { st: upSt, up: up }; } };
 
   function renderScreen() {
     var main = $('#main');
@@ -1260,13 +1516,25 @@ span.pk-t{display:flex;align-items:center}
     save(); closeForm(); toast('Cadastro excluído'); renderScreen();
   }
 
+  function upAction(a) {
+    if (a === 'check') return upCheck(true);
+    if (a === 'install') return upInstall();
+    if (a === 'later') { up.collapsed = true; return renderOpt(); }
+    if (a === 'more') { up.collapsed = false; return renderOpt(); }
+    if (a === 'ignore' && upSt.found) { upSt.ignored = upSt.found.code; upSave(); upBadge(); toast('Esta versão não será mais avisada'); return renderOpt(); }
+    if (a === 'unignore') { upSt.ignored = 0; upSave(); upBadge(); return renderOpt(); }
+    if (a === 'browser') { window.open(upSt.found && upSt.found.url ? upSt.found.url : UPDATE_PAGE, '_blank'); return; }
+    if (a === 'sim') return upSimular();
+  }
+
   /* ---------- eventos ---------- */
   var touchX = null;
   var main = $('#main');
   main.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-edit],[data-approve],[data-day],[data-nav],[data-today],[data-clear],[data-gerar],[data-bk-pick],[data-bk-now],[data-share-json],[data-imp-go],[data-imp-cancel],[data-imp-undo]');
+    var t = e.target.closest('[data-edit],[data-approve],[data-day],[data-nav],[data-today],[data-clear],[data-gerar],[data-bk-pick],[data-bk-now],[data-share-json],[data-imp-go],[data-imp-cancel],[data-imp-undo],[data-up]');
     if (!t) return;
     if (t.dataset.gerar) return gerarPdf();
+    if (t.dataset.up) return upAction(t.dataset.up);
     if (t.dataset.bkPick) return bkPick();
     if (t.dataset.bkNow) return bkNow(false);
     if (t.dataset.shareJson) return compartilharCopia();
@@ -1296,6 +1564,8 @@ span.pk-t{display:flex;align-items:center}
     if (e.target.id === 'xsetor') { exp.setor = e.target.value; renderExpRes(); }
     if (e.target.id === 'bk-on') bkToggle(e.target.checked);
     if (e.target.id === 'bk-freq') bkFreq(Number(e.target.value));
+    if (e.target.id === 'up-freq') { upSt.freq = e.target.value; upSave(); renderOpt(); }
+    if (e.target.id === 'up-time' && /^\d{2}:\d{2}$/.test(e.target.value)) { upSt.time = e.target.value; upSave(); }
     if (e.target.id === 'imp-file' && e.target.files && e.target.files[0]) impRead(e.target.files[0]);
     if (e.target.name === 'impmode' && imp) { imp.modo = e.target.value; renderOpt(); }
   });
@@ -1330,6 +1600,7 @@ span.pk-t{display:flex;align-items:center}
   renderScreen();
   syncNative();
   catchUp();
+  upInit();
   document.addEventListener('visibilitychange', function () { if (!document.hidden) catchUp(); });
 })();
 </script>
