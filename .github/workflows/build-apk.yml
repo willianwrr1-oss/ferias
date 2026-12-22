@@ -26,36 +26,93 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Guardar downloads do Gradle (evita erro 429 do Maven Central)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('package.json') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
+      - name: Definir versão do app e versionCode
+        run: |
+          # A versão vem do próprio app (www/index.html, gerado por tools/build.py): é a mesma que aparece em Opções.
+          VERSION=$(grep -oP "var VERSION = '\K[^']+" www/index.html | head -1)
+          if [ -z "$VERSION" ]; then echo "Não achei a versão em www/index.html"; exit 1; fi
+          # versionCode = minutos desde 1970: sempre cresce, mesmo se o repositório for refeito.
+          VCODE=$(( $(date +%s) / 60 ))
+          echo "VERSION_NAME=$VERSION" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$VCODE" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=v$VERSION-$VCODE" >> "$GITHUB_ENV"
+          echo "Versão $VERSION, versionCode $VCODE"
+
       - name: Instalar dependências
         run: npm install
 
       - name: Criar o projeto Android
         run: npx cap add android
 
-      - name: Aplicar ícone, código do backup, assinatura fixa e Android 13 como mínimo
+      - name: Aplicar ícone, código nativo, assinatura fixa e Android 13 como mínimo
         run: |
           cp -r android-overrides/res/. android/app/src/main/res/
           cp -r android-overrides/java/. android/app/src/main/java/
           mkdir -p ~/.android
           cp android-overrides/debug.keystore ~/.android/debug.keystore
           cp android-overrides/debug.keystore android/app/debug.keystore
-          VERSION=$(node -p "require('./package.json').version")
           sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 33/' android/variables.gradle
-          VCODE=$(( $(date +%s) / 60 ))
-          sed -i "s/versionCode 1/versionCode $VCODE/; s/versionName \"1.0\"/versionName \"$VERSION\"/" android/app/build.gradle
+          sed -i "s/versionCode 1/versionCode $VERSION_CODE/; s/versionName \"1.0\"/versionName \"$VERSION_NAME\"/" android/app/build.gradle
           sed -i 's|^android {|android {\n    signingConfigs {\n        debug {\n            storeFile file("debug.keystore")\n            storePassword "android"\n            keyAlias "androiddebugkey"\n            keyPassword "android"\n        }\n    }|' android/app/build.gradle
           sed -i 's|^dependencies {|dependencies {\n    implementation "androidx.work:work-runtime:2.9.1"|' android/app/build.gradle
           grep -n "SdkVersion" android/variables.gradle
           grep -n "versionCode\|versionName\|work-runtime\|storeFile" android/app/build.gradle
 
+      - name: Preparar a atualização pelo app (permissão, FileProvider e caminhos)
+        run: |
+          # Cria o XML e a classe do FileProvider se não vieram de android-overrides (assim o build não depende de um arquivo esquecido).
+          SRC=android/app/src/main
+          mkdir -p $SRC/res/xml $SRC/java/br/com/willian/ferias
+          if [ ! -f $SRC/res/xml/ferias_update_paths.xml ]; then
+            printf '<?xml version="1.0" encoding="utf-8"?>\n<paths>\n    <cache-path name="update" path="update/" />\n</paths>\n' > $SRC/res/xml/ferias_update_paths.xml
+          fi
+          if [ ! -f $SRC/java/br/com/willian/ferias/UpdateFileProvider.java ]; then
+            printf 'package br.com.willian.ferias;\n\npublic class UpdateFileProvider extends androidx.core.content.FileProvider {\n}\n' > $SRC/java/br/com/willian/ferias/UpdateFileProvider.java
+          fi
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('android/app/src/main/AndroidManifest.xml')
+          s = p.read_text(encoding='utf-8')
+          if 'REQUEST_INSTALL_PACKAGES' not in s:
+              s = s.replace('</manifest>', '    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n</manifest>')
+          if 'UpdateFileProvider' not in s:
+              prov = ('        <provider\n'
+                      '            android:name=".UpdateFileProvider"\n'
+                      '            android:authorities="${applicationId}.updates"\n'
+                      '            android:exported="false"\n'
+                      '            android:grantUriPermissions="true">\n'
+                      '            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/ferias_update_paths" />\n'
+                      '        </provider>\n'
+                      '    </application>')
+              s = s.replace('</application>', prov)
+          p.write_text(s, encoding='utf-8')
+          assert 'REQUEST_INSTALL_PACKAGES' in s and 'UpdateFileProvider' in s, 'Manifesto sem a permissão ou o provider'
+          PY
+          grep -n "REQUEST_INSTALL_PACKAGES\|UpdateFileProvider\|ferias_update_paths" android/app/src/main/AndroidManifest.xml
+
       - name: Copiar o app para o projeto Android
         run: npx cap sync android
 
-      - name: Compilar o APK
+      - name: Compilar o APK (até 4 tentativas)
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          for i in 1 2 3 4; do
+            if ./gradlew assembleDebug --no-daemon; then exit 0; fi
+            echo "Tentativa $i falhou. Esperando para tentar de novo..."
+            sleep $((i * 30))
+          done
+          exit 1
 
       - name: Renomear o APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk Gestao-de-Ferias.apk
@@ -69,7 +126,26 @@ jobs:
           echo "- $INFO" >> "$GITHUB_STEP_SUMMARY"
           echo "- Assinatura do APK: $CERT" >> "$GITHUB_STEP_SUMMARY"
           echo "- Assinatura esperada: $(keytool -list -v -keystore android-overrides/debug.keystore -storepass android | grep SHA256: | head -1)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Tag da Release: $RELEASE_TAG" >> "$GITHUB_STEP_SUMMARY"
           echo "$INFO"; echo "$CERT"
+
+      - name: Montar o texto da Release (novidades da versão)
+        run: |
+          python3 - <<'PY'
+          import os, re
+          html = open('www/index.html', encoding='utf-8').read()
+          m = re.search(r"var NOVIDADES = \[(.*?)\];", html, re.S)
+          itens = []
+          if m:
+              for it in re.findall(r"'((?:[^'\\]|\\.)*)'", m.group(1)):
+                  itens.append(it.replace("\\'", "'").replace('\\\\', '\\'))
+          linhas = ['Novidades:'] + ['- ' + i for i in itens] + ['',
+              'versionCode: ' + os.environ['VERSION_CODE'], '',
+              'Para instalar manualmente, baixe o arquivo **Gestao-de-Ferias.apk** (em Assets, logo abaixo).',
+              'Ignore "Source code (zip)" e "Source code (tar.gz)": são só o código do projeto.']
+          open('release-notes.md', 'w', encoding='utf-8').write('\n'.join(linhas) + '\n')
+          PY
+          cat release-notes.md
 
       - name: Guardar o APK na execução
         uses: actions/upload-artifact@v4
@@ -77,18 +153,16 @@ jobs:
           name: Gestao-de-Ferias-apk
           path: Gestao-de-Ferias.apk
 
-      - name: Publicar em Releases (para baixar direto no celular)
+      - name: Publicar em Releases (o app lê esta Release para avisar da atualização)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ github.run_number }}
-          name: Gestão de Férias v${{ github.run_number }}
-          body: |
-            Para instalar, baixe o arquivo **Gestao-de-Ferias.apk** (em Assets, logo abaixo).
-            Ignore "Source code (zip)" e "Source code (tar.gz)": são só o código do projeto, não o aplicativo.
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: Gestão de Férias ${{ env.VERSION_NAME }}
+          body_path: release-notes.md
           files: Gestao-de-Ferias.apk
 
       - name: Mostrar o link direto do APK
         run: |
-          URL="https://github.com/${{ github.repository }}/releases/download/v${{ github.run_number }}/Gestao-de-Ferias.apk"
+          URL="https://github.com/${{ github.repository }}/releases/download/$RELEASE_TAG/Gestao-de-Ferias.apk"
           echo "### APK pronto" >> "$GITHUB_STEP_SUMMARY"
           echo "Toque para baixar o arquivo .apk direto: [Gestao-de-Ferias.apk]($URL)" >> "$GITHUB_STEP_SUMMARY"
