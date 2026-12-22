@@ -1,6 +1,6 @@
 # Gestão de Férias: documentação completa do projeto
 
-Documento de passagem para retomar o projeto em outra conta do Claude, sem o histórico da conversa original. Tudo o que a próxima conversa precisa saber está aqui e no código do ZIP. A versão do app descrita é a **1.2.0** (primeira com a função Update).
+Documento de passagem para retomar o projeto em outra conta do Claude, sem o histórico da conversa original. Tudo o que a próxima conversa precisa saber está aqui e no código do ZIP. A versão do app descrita é a **1.2.1** (a função Update entrou na 1.2.0).
 
 ## 1. Como usar este documento em outra conta
 
@@ -24,7 +24,9 @@ Telas (barra inferior com 5 botões):
 | Exportar | PDF A4 retrato (indicadores, resumo por setor, tabela paginada, rodapé "Página X de Y"); escopo completo ou período específico, com filtro opcional por setor |
 | Opções | No topo, o cartão **Atualização do app** (verifica as Releases do GitHub, selo verde na aba quando há versão nova, instala por cima). Depois: backup automático (pasta do Android e frequência), importação do banco (substituir ou mesclar, com desfazer), cópia do banco para compartilhar, e no fim: dados do desenvolvedor, versão atual e data da última atualização |
 
-Formulário de cadastro (botão +): nome, matrícula (opcional), setor, início, fim, situação (aprovada ou pendente), observações. Mostra os dias corridos e a data de retorno, avisa quando passa de 30 dias, quando tem menos de 5 dias e quando outro colaborador do mesmo setor tem férias no período. As datas podem ser **digitadas** (máscara dd/mm/aaaa) ou escolhidas num calendário próprio em que tocar no mês ou no ano abre uma grade para pular direto.
+O botão **+ Novo** aparece só em Resumo e Cadastros (pedido do usuário; controlado em `renderScreen`, que também põe a classe `sem-fab` em `#main` para reduzir o espaço no fim das outras telas).
+
+Formulário de cadastro (botão + Novo): nome, matrícula (opcional), setor, início, fim, situação (aprovada ou pendente), observações. Mostra os dias corridos e a data de retorno, avisa quando passa de 30 dias, quando tem menos de 5 dias e quando outro colaborador do mesmo setor tem férias no período. As datas podem ser **digitadas** (máscara dd/mm/aaaa) ou escolhidas num calendário próprio em que tocar no mês ou no ano abre uma grade para pular direto.
 
 Registro de dados: `{ id, nome, matricula, setor, inicio, fim, status, obs }`, com datas em ISO `AAAA-MM-DD` e `status` igual a `aprovada` ou `pendente`. A situação exibida (Pendente, Programada, Em férias, Concluída) é calculada na hora, não gravada.
 
@@ -82,7 +84,7 @@ Chaves do localStorage: `gestao-ferias.v1` (dados), `gestao-ferias.antes-importa
 
 Funções do Update (bloco "atualização pelas Releases do GitHub", logo antes de `viewOpcoes`): `upLoad`, `upSave`, `upParseTag`, `upParseRelease`, `upHasNew`, `upBadgeOn`, `upBadge`, `upFetchReal`, `upSimular`, `upCheck`, `upDue`, `upAuto`, `upBar`, `upWatch`, `upSimDownload`, `upInstall`, `upInfo`, `upInit`, `upNotesHTML`, `viewUpdate` e `upAction` (cliques com `data-up="..."`).
 
-Constantes que o dono pode querer mudar: `DEV = { nome: 'Willian', contato: <e-mail do desenvolvedor> }`, `VERSION`, `NOVIDADES` e, no bloco do Update, `UPDATE_REPO` (hoje `willianwrr1-oss/ferias`: **foi deduzido do nome do zip `ferias-main`; se o repositório tiver outro nome, é só trocar essa linha em `tools/body.html`**).
+Constantes que o dono pode querer mudar: `DEV = { nome: 'Willian', contato: <e-mail do desenvolvedor> }`, `VERSION`, `NOVIDADES` e, no bloco do Update, `UPDATE_REPO` (hoje `willianwrr1-oss/ferias`: confirmado em uso; se o repositório mudar de nome, trocar essa linha em `tools/body.html` e rodar o `build.py`).
 
 O módulo expõe `window.GestaoFerias = { buildPdf, impParse, upParseTag, upParseRelease, upDue, upState }` para testes.
 
@@ -131,7 +133,7 @@ Função da versão 1.2.0, feita a partir do prompt "Update via Releases". O app
 
 **Pasta Segura:** se o app estiver instalado lá, é uma cópia separada e precisa ser atualizada nas duas.
 
-**Estado:** código escrito sem compilar o Gradle e sem teste em aparelho. Testado no navegador (Playwright, com o Capacitor simulado): verificação, selo, ignorar, permissão, progresso, falha de download, erros de rede, regras de horário da busca automática, tema escuro e simulação. Java conferido só com `javac` contra stubs.
+**Estado:** a 1.2.0 compilou no GitHub, foi instalada no celular do usuário e a consulta às Releases respondeu "Você está na versão mais recente" (captura de 22/12/2026), o que confirma o `UPDATE_REPO`. Falta confirmar no aparelho o download e a instalação por dentro do app; a 1.2.1 é a primeira oportunidade. Testado no navegador (Playwright, com o Capacitor simulado): verificação, selo, ignorar, permissão, progresso, falha de download, erros de rede, regras de horário da busca automática, tema escuro e simulação. Java conferido só com `javac` contra stubs.
 
 ## 8. Build e instalação (o que o workflow faz)
 
@@ -192,10 +194,11 @@ Observações sobre a chave: `debug.keystore` é uma chave de **teste** que vai 
 | 1.1.1 | Datas digitáveis com máscara e calendário com troca rápida de ano e mês; correção do `versionCode` |
 | 1.1.2 | Alinhamento de Matrícula e Setor no formulário; assinatura explícita no `build.gradle`; conferência de versão e assinatura no Summary |
 | 1.2.0 | Função Update em Opções: verifica as Releases do GitHub, selo na aba, busca automática, download e instalação dentro do app; workflow com tag `v<versão>-<versionCode>`, texto da Release com as novidades, tentativas e cache do Gradle |
+| 1.2.1 | Botão + Novo só em Resumo e Cadastros |
 
 ## 14. Ideias de próximos passos (não pedidas ainda)
 
-- Confirmar no aparelho a 1.2.0 (primeira instalação manual) e depois a atualização por dentro do app (seção 7A).
+- Confirmar no aparelho a atualização por dentro do app, da 1.2.0 para a 1.2.1 (seção 7A).
 - Busca da atualização com o app fechado (exigiria WorkManager).
 - Opção de alterar o nome e o contato do desenvolvedor sem recompilar.
 - Saldo de férias por colaborador (período aquisitivo).

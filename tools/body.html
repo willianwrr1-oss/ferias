@@ -122,9 +122,7 @@
   var VERSION = '__VERSION__', BUILD_DATE = '__BUILD_DATE__';
   var DEV = { nome: 'Willian', contato: 'willian.wrr1@gmail.com' };
   var NOVIDADES = [
-    'Atualização pelo próprio app: em Opções, busca a versão nova nas Releases do GitHub e instala por cima, mantendo seus cadastros',
-    'Selo verde na aba Opções quando houver versão nova, com a opção de ignorar uma versão',
-    'Busca automática à escolha: só quando pedir, ao abrir o app, uma vez por dia ou por semana, no horário que você definir'
+    'O botão + Novo aparece só em Resumo e Cadastros e não cobre mais o conteúdo de Calendário, Exportar e Opções'
   ];
   var KEY_PREV = 'gestao-ferias.antes-importacao';
   var STATUS_FILTRO = [['', 'Todas as situações'], ['pend', 'Pendente'], ['prog', 'Programada'], ['now', 'Em férias'], ['done', 'Concluída']];
@@ -1045,6 +1043,9 @@
     document.querySelectorAll('nav button').forEach(function (b) {
       if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
+    var comNovo = tab === 'resumo' || tab === 'cad';
+    $('#fab').hidden = !comNovo;
+    main.classList.toggle('sem-fab', !comNovo);
     $('#top-title').textContent = TITULOS[tab];
     var n = new Date();
     $('#top-small').textContent = tab === 'resumo' ? cap(DIAS[n.getDay()]) + ', ' + n.getDate() + ' de ' + MESES[n.getMonth()] : 'Gestão de férias';

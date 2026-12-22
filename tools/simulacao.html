@@ -142,6 +142,8 @@ nav button{border:0;background:transparent;border-radius:14px;padding:8px 0;disp
 nav button svg{width:24px;height:24px}
 nav button[aria-current="page"]{color:var(--brand);font-weight:700;background:var(--brand-soft)}
 .fab{position:absolute;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));min-width:56px;height:56px;border-radius:18px;border:0;background:var(--sun);color:#2B1B00;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;box-shadow:0 6px 18px rgba(0,0,0,.25);font-size:16px}
+.fab[hidden]{display:none}
+main.sem-fab{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 .fab svg{width:22px;height:22px}
 
 /* formulário */
@@ -393,12 +395,10 @@ nav button{position:relative}
   var DIAS = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
   var DOW = ['D','S','T','Q','Q','S','S'];
   var TITULOS = { resumo: 'Resumo', cad: 'Cadastros', cal: 'Calendário', exp: 'Exportar', opt: 'Opções' };
-  var VERSION = '1.2.0', BUILD_DATE = '22/12/2026';
+  var VERSION = '1.2.1', BUILD_DATE = '22/12/2026';
   var DEV = { nome: 'Willian', contato: 'willian.wrr1@gmail.com' };
   var NOVIDADES = [
-    'Atualização pelo próprio app: em Opções, busca a versão nova nas Releases do GitHub e instala por cima, mantendo seus cadastros',
-    'Selo verde na aba Opções quando houver versão nova, com a opção de ignorar uma versão',
-    'Busca automática à escolha: só quando pedir, ao abrir o app, uma vez por dia ou por semana, no horário que você definir'
+    'O botão + Novo aparece só em Resumo e Cadastros e não cobre mais o conteúdo de Calendário, Exportar e Opções'
   ];
   var KEY_PREV = 'gestao-ferias.antes-importacao';
   var STATUS_FILTRO = [['', 'Todas as situações'], ['pend', 'Pendente'], ['prog', 'Programada'], ['now', 'Em férias'], ['done', 'Concluída']];
@@ -1319,6 +1319,9 @@ nav button{position:relative}
     document.querySelectorAll('nav button').forEach(function (b) {
       if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
+    var comNovo = tab === 'resumo' || tab === 'cad';
+    $('#fab').hidden = !comNovo;
+    main.classList.toggle('sem-fab', !comNovo);
     $('#top-title').textContent = TITULOS[tab];
     var n = new Date();
     $('#top-small').textContent = tab === 'resumo' ? cap(DIAS[n.getDay()]) + ', ' + n.getDate() + ' de ' + MESES[n.getMonth()] : 'Gestão de férias';
